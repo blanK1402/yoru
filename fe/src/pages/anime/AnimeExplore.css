@@ -49,8 +49,8 @@
 /* A title that is already in the library: a quiet mark on the poster's top edge. */
 .anime-explore__owned {
   position: absolute;
-  top: 0;
-  right: 0;
+  bottom: 0;
+  left: 0;
   padding: 2px 6px;
   font-size: var(--fs-2xs);
   font-weight: 700;
@@ -251,4 +251,69 @@
     grid-column: 3;
     justify-content: flex-start;
   }
+}
+
+/* --- Downloading from the page ---------------------------------------------------------------- */
+
+.anime-explore__card {
+  position: relative;
+}
+
+/* The download button over a poster's top corner; with a mouse it shows when the card is pointed at. */
+.anime-explore__get {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-pop);
+  transition:
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+.anime-explore__get:hover {
+  background-color: var(--accent-hover);
+}
+
+.anime-explore__get:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .anime-explore__get {
+    opacity: 0;
+  }
+
+  .anime-explore__card:hover .anime-explore__get,
+  .anime-schedule__item:hover .anime-explore__get,
+  .anime-explore__get:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* In the schedule the button closes the row. */
+.anime-schedule__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.anime-schedule__item .anime-schedule__row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.anime-schedule__item .anime-explore__get {
+  position: static;
+  flex-shrink: 0;
+  box-shadow: none;
 }

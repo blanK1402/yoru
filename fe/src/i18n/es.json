@@ -469,5 +469,7 @@
   "animeSource.other": "Otra",
   "nav.library": "Biblioteca",
   "nav.discover": "Descubrir",
-  "nav.downloads": "Descargas"
+  "nav.downloads": "Descargas",
+  "nav.search": "Buscar",
+  "animeExplore.download": "Descargar {title}"
 }

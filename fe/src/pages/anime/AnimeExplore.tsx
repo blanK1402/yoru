@@ -1,12 +1,14 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import AnimeDownloadDialog from '../../components/AnimeDownloadDialog'
 import Button from '../../components/Button'
 import IconButton from '../../components/IconButton'
 import { Rail, RailItem } from '../../components/Rail'
 import SegmentedControl from '../../components/SegmentedControl'
 import StatusMessage from '../../components/StatusMessage'
+import { useToast } from '../../context/useToast'
 import { useApiResource } from '../../hooks/useApiResource'
 import { usePersistedState } from '../../hooks/usePersistedState'
 import { usePreferences } from '../../preferences/usePreferences'
@@ -72,10 +74,31 @@ function PlaceholderRail({ width = CARD_WIDTH }: { width?: string }) {
   )
 }
 
+/** Opens the download dialog of a title, from any card of the page. */
+const DownloadContext = createContext<(hit: AnimeHit) => void>(() => undefined)
+
+/** The download button over a card: the title's episodes are chosen in the dialog, without leaving the page. */
+function DownloadButton({ hit }: { hit: AnimeHit }) {
+  const { t } = usePreferences()
+  const download = useContext(DownloadContext)
+  return (
+    <button
+      type="button"
+      className="anime-explore__get"
+      aria-label={t('animeExplore.download', { title: hit.title })}
+      title={t('animeExplore.download', { title: hit.title })}
+      onClick={() => download(hit)}
+    >
+      <Download size={18} strokeWidth={2.2} aria-hidden="true" />
+    </button>
+  )
+}
+
 /** A title of reanime as a poster that opens its page; `badge` goes on the poster, `line` under the title. */
 function TitleCard({ hit, badge, line, owned }: { hit: AnimeHit; badge?: string | null; line?: string | null; owned: boolean }) {
   const { t } = usePreferences()
   return (
+    <div className="anime-explore__card">
     <Link to={reanimeTitleUrl(hit.anime_id)} className="anime-card__link">
       <span className="anime-card__frame">
         <CoverPoster src={hit.cover} title={hit.title} />
@@ -85,6 +108,8 @@ function TitleCard({ hit, badge, line, owned }: { hit: AnimeHit; badge?: string 
       <span className="anime-card__title">{hit.title}</span>
       {line && <span className="anime-card__line">{line}</span>}
     </Link>
+    <DownloadButton hit={hit} />
+    </div>
   )
 }
 
@@ -132,6 +157,7 @@ function TopSection({ owned }: { owned: ReadonlySet<string> }) {
         <Rail itemWidth={RANK_WIDTH} label={t('animeExplore.topTitle')}>
           {top.data.results.map((hit) => (
             <RailItem key={hit.anime_id}>
+              <div className="anime-explore__card">
               <Link
                 to={reanimeTitleUrl(hit.anime_id)}
                 className="anime-rank"
@@ -149,6 +175,8 @@ function TopSection({ owned }: { owned: ReadonlySet<string> }) {
                 <span className="anime-card__title anime-rank__text">{hit.title}</span>
                 <span className="anime-card__line anime-rank__text">{joinDot([hit.year, hit.format])}</span>
               </Link>
+              <DownloadButton hit={hit} />
+              </div>
             </RailItem>
           ))}
         </Rail>
@@ -313,7 +341,7 @@ function ScheduleSection({ owned }: { owned: ReadonlySet<string> }) {
           ) : (
             <ol className={schedule.loading ? 'anime-schedule anime-schedule--stale' : 'anime-schedule'}>
               {shown.episodes.map((item) => (
-                <li key={`${item.anime_id}-${item.episode ?? ''}-${item.airs_at ?? ''}`}>
+                <li key={`${item.anime_id}-${item.episode ?? ''}-${item.airs_at ?? ''}`} className="anime-schedule__item">
                   <Link to={reanimeTitleUrl(item.anime_id)} className="anime-schedule__row">
                     <time className="anime-schedule__time" dateTime={item.airs_at ?? undefined}>
                       {item.airs_at ? time.format(new Date(item.airs_at)) : '—'}
@@ -330,6 +358,7 @@ function ScheduleSection({ owned }: { owned: ReadonlySet<string> }) {
                       {item.aired && <span className="anime-tag">{t('animeExplore.aired')}</span>}
                     </span>
                   </Link>
+                  <DownloadButton hit={item} />
                 </li>
               ))}
             </ol>
@@ -341,14 +370,17 @@ function ScheduleSection({ owned }: { owned: ReadonlySet<string> }) {
 }
 
 /**
- * The anime page's "Explorar" view, for who manages the downloads: what reanime shows on its home
- * page (its top 10, the episodes just out, the titles it added and those still to come) and the
- * week's schedule. Every title opens its page, where its episodes are downloaded. `owned` holds the
- * reanime ids already in the library, which are marked.
+ * Descubrir, for administrators: what reanime shows on its home page (its top 10, the episodes just
+ * out, the titles it added and those still to come) and the week's schedule. Every title opens its
+ * page; its button downloads it from here. `owned` holds the reanime ids already in the library,
+ * which are marked; `onDownloaded` runs when a download was queued.
  */
-function AnimeExplore({ owned }: { owned: ReadonlySet<string> }) {
+function AnimeExplore({ owned, onDownloaded }: { owned: ReadonlySet<string>; onDownloaded?: () => void }) {
   const { t, language } = usePreferences()
+  const toast = useToast()
+  const [chosen, setChosen] = useState<AnimeHit | null>(null)
   return (
+    <DownloadContext.Provider value={setChosen}>
     <div className="anime-explore">
       <TopSection owned={owned} />
       <ListSection
@@ -378,7 +410,19 @@ function AnimeExplore({ owned }: { owned: ReadonlySet<string> }) {
         }
       />
       <ScheduleSection owned={owned} />
+      {chosen && (
+        <AnimeDownloadDialog
+          hit={chosen}
+          onClose={() => setChosen(null)}
+          onStarted={() => {
+            setChosen(null)
+            toast.success(t('anime.addedToLibrary', { title: chosen.title }))
+            onDownloaded?.()
+          }}
+        />
+      )}
     </div>
+    </DownloadContext.Provider>
   )
 }
 

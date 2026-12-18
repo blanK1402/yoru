@@ -1,6 +1,6 @@
 import { Play, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 
 import '../components/Button.css'
 import AnimeDownloadsCard from '../components/AnimeDownloadsCard'
@@ -61,10 +61,10 @@ import './AnimeDownloadPage.css'
 import './AnimeLibraryPage.css'
 
 /**
- * The views of the page, one per entry of the top bar: the library for everyone; Descubrir (reanime's
- * search and what it shows) and the downloads, for administrators.
+ * The views of the page, one per entry of the top bar: the library for everyone; Descubrir (what
+ * reanime shows), Buscar and the downloads, for administrators.
  */
-export type View = 'library' | 'discover' | 'downloads'
+export type View = 'library' | 'discover' | 'search' | 'downloads'
 
 /** How long each series stays on the banner before the next one comes. */
 const SLIDE_MS = 8000
@@ -302,10 +302,7 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
   const select = useSelectMode<number>()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const toast = useToast()
-  const [params] = useSearchParams()
   const view: View = isAdmin ? wanted : 'library'
-  // Descubrir shows reanime's rows until something is searched.
-  const searched = Boolean(params.get('q')?.trim())
 
   const cards = useMemo(() => library.data ?? [], [library.data])
   const downloads = useMemo(() => activeDownloads(queue.items), [queue.items])
@@ -375,13 +372,13 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
 
       {managerBar}
 
-      {view === 'discover' && (
+      {view === 'discover' && <AnimeExplore owned={owned} onDownloaded={reload} />}
+
+      {view === 'search' && (
         <div className="subtitles-page anime-page">
           <AnimeSearchCard />
         </div>
       )}
-
-      {view === 'discover' && !searched && <AnimeExplore owned={owned} />}
 
       {view === 'downloads' && (
         <div className="subtitles-page anime-page">

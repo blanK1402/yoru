@@ -15,7 +15,7 @@ import AnimeWatchPage from './pages/AnimeWatchPage'
 import CrashTestPage, { CRASH_TEST_ENABLED } from './pages/CrashTestPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { usePreferences } from './preferences/usePreferences'
-import { ANIME_PATH, DISCOVER_PATH, DOWNLOADS_PATH } from './services/animeLibrary'
+import { ANIME_PATH, DISCOVER_PATH, DOWNLOADS_PATH, SEARCH_PATH } from './services/animeLibrary'
 import './App.css'
 
 // Administrator screens are loaded when first opened: a user never downloads their code.
@@ -30,10 +30,11 @@ interface NavEntry {
   adminOnly?: boolean
 }
 
-/** The sections of the top bar: the library for everyone, finding and downloading for administrators. */
+/** The sections of the top bar: the library for everyone; discovering, searching and downloading for administrators. */
 const NAV: NavEntry[] = [
   { to: ANIME_PATH, label: 'nav.library', end: true },
   { to: DISCOVER_PATH, label: 'nav.discover', adminOnly: true },
+  { to: SEARCH_PATH, label: 'nav.search', adminOnly: true },
   { to: DOWNLOADS_PATH, label: 'nav.downloads', adminOnly: true },
 ]
 
@@ -79,10 +80,11 @@ function App() {
             <Routes>
               <Route path={ANIME_PATH} element={<AnimeLibraryPage />} />
               <Route path={DISCOVER_PATH} element={<AdminRoute><AnimeLibraryPage view="discover" /></AdminRoute>} />
+              <Route path={SEARCH_PATH} element={<AdminRoute><AnimeLibraryPage view="search" /></AdminRoute>} />
               <Route path={DOWNLOADS_PATH} element={<AdminRoute><AnimeLibraryPage view="downloads" /></AdminRoute>} />
               <Route path="/series/:seriesId" element={<AnimeSeriesPage />} />
               <Route path="/watch/:videoId" element={<AnimeWatchPage />} />
-              {/* A title of reanime, from Descubrir: what downloads it. */}
+              {/* A title of reanime, from Descubrir or Buscar: what downloads it. */}
               <Route path="/title/:animeId" element={<AdminRoute><AnimeTitlePage /></AdminRoute>} />
               <Route path="/settings" element={<AdminRoute><SettingsPage /></AdminRoute>} />
               <Route path="/users" element={<AdminRoute><UsersPage /></AdminRoute>} />

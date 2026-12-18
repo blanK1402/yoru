@@ -3,6 +3,7 @@ import { API_BASE, apiFetch, apiSend } from './api'
 /** The anime module: the library at its root, a series, the player and (administrators) the downloads. */
 export const ANIME_PATH = '/'
 export const DISCOVER_PATH = '/discover'
+export const SEARCH_PATH = '/search'
 export const DOWNLOADS_PATH = '/downloads'
 export const ANIME_LIBRARY_PATH = '/anime-library'
 

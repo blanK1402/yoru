@@ -471,5 +471,13 @@
   "nav.discover": "Descubrir",
   "nav.downloads": "Descargas",
   "nav.search": "Buscar",
-  "animeExplore.download": "Descargar {title}"
+  "animeExplore.download": "Descargar {title}",
+  "animeHome.morning": "Buenos días, {name}",
+  "animeHome.afternoon": "Buenas tardes, {name}",
+  "animeHome.night": "Buenas noches, {name}",
+  "animeHome.episodes": "{count} {count|episodio|episodios}",
+  "animeHome.unseen": "{count} sin ver",
+  "animeHome.arrived": "Recién llegados",
+  "animeHome.airing": "En emisión",
+  "animeHome.start": "Para empezar"
 }

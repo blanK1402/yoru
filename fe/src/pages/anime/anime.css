@@ -362,8 +362,9 @@
 
 .anime-section-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 600;
+  font-weight: var(--fw-display);
   line-height: 1.2;
 }
 

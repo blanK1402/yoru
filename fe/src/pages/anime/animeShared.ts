@@ -127,6 +127,39 @@ export function bannerSeries(cards: AnimeSeriesCard[]): { card: AnimeSeriesCard;
   ].slice(0, BANNER_SLIDES)
 }
 
+/** Below this many series the home page shows no shelves: they would only repeat the catalogue. */
+const SHELF_MIN_SERIES = 6
+/** Most series in a shelf. */
+const SHELF_SIZE = 14
+
+export interface HomeShelf {
+  id: string
+  title: MessageKey
+  cards: AnimeSeriesCard[]
+}
+
+/**
+ * The shelves of the home page: what just arrived, what is airing and what was never started. A
+ * shelf needs two series; a big enough library is needed at all.
+ */
+export function homeShelves(cards: AnimeSeriesCard[]): HomeShelf[] {
+  if (cards.length < SHELF_MIN_SERIES) return []
+  const playable = cards.filter((card) => card.episode_count > 0)
+  const byArrival = (a: AnimeSeriesCard, b: AnimeSeriesCard) => time(b.updated_at) - time(a.updated_at)
+  const shelves: HomeShelf[] = [
+    { id: 'arrived', title: 'animeHome.arrived', cards: [...playable].sort(byArrival) },
+    { id: 'airing', title: 'animeHome.airing', cards: playable.filter((card) => card.airing).sort(byArrival) },
+    {
+      id: 'start',
+      title: 'animeHome.start',
+      cards: playable.filter((card) => card.watched_count === 0 && card.resume === null).sort(byArrival),
+    },
+  ]
+  return shelves
+    .map((shelf) => ({ ...shelf, cards: shelf.cards.slice(0, SHELF_SIZE) }))
+    .filter((shelf) => shelf.cards.length >= 2)
+}
+
 /** The episodes of the download queue that are still coming, by the reanime id of their series. */
 export function activeDownloads(items: AnimeItem[]): Map<string, AnimeItem[]> {
   const byAnime = new Map<string, AnimeItem[]>()

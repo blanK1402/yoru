@@ -1,10 +1,53 @@
-/* The anime library, as Crunchyroll's home: the banner edge to edge, the episodes to carry on with
-   in a row that scrolls sideways, then the catalogue with its search and its filters. */
+/* The library is Yoru's home: the banner edge to edge, a greeting with what the library holds, the
+   episodes to carry on with, a few shelves that slide sideways, then the whole catalogue with its
+   search and filters in one row. */
 
 .anime-library {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 36px;
+  min-width: 0;
+}
+
+/* On the home page the banner leaves room for what comes under it. */
+.anime-library--library .anime-banner {
+  min-height: clamp(300px, 34vw, 460px);
+}
+
+/* --- The greeting -------------------------------------------------------------------------- */
+
+.anime-home__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: -12px;
+}
+
+.anime-home__hello {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.anime-home__greeting {
+  font-size: var(--fs-2xl);
+  line-height: 1.15;
+}
+
+.anime-home__summary {
+  font-size: var(--fs-body);
+  color: var(--text-muted);
+}
+
+/* --- Shelves ------------------------------------------------------------------------------- */
+
+.anime-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -46,13 +89,13 @@
   background-color: var(--accent-on-dark);
 }
 
-/* --- The managers' bar: the views and their tools ------------------------------------------- */
+/* --- The tools of the other views (Descubrir, Buscar, Descargas) ---------------------------- */
 
 .anime-library__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px 20px;
 }
 
@@ -205,23 +248,32 @@
 
 .anime-browse__filters {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
 }
 
-/* The search, as Crunchyroll's: a wide field with large text and a line under it. */
+/* The search of the catalogue: a field in the row of the filters, the widest of them. */
 .anime-find {
   display: flex;
+  flex: 1 1 240px;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  max-width: 420px;
   min-width: 0;
-  padding: 0 4px;
-  border-bottom: 2px solid var(--surface-3);
+  height: 44px;
+  padding: 0 4px 0 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
   transition: border-color var(--t-med) var(--ease);
 }
 
 .anime-find:focus-within {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
 }
 
 .anime-find__icon {
@@ -232,10 +284,10 @@
 .anime-find__input {
   flex: 1;
   min-width: 0;
-  height: 56px;
+  height: 100%;
   padding: 0;
   font: inherit;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-body);
   color: var(--text);
   background: none;
   border: 0;
@@ -253,8 +305,8 @@
 .anime-find__clear {
   display: grid;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   padding: 0;
   color: var(--text-muted);
@@ -271,8 +323,8 @@
 
 .anime-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 32px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 28px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -445,22 +497,18 @@
     align-items: stretch;
   }
 
-  /* The filters on one line that scrolls sideways, never squeezing one another. */
+  /* The search on a line of its own, the filters under it. */
   .anime-browse__filters {
-    flex-wrap: nowrap;
-    margin: 0 calc(-1 * var(--anime-bleed-x));
-    padding: 0 var(--anime-bleed-x) 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    justify-content: flex-start;
   }
 
-  .anime-browse__filters > * {
-    flex-shrink: 0;
+  .anime-home__greeting {
+    font-size: var(--fs-xl);
   }
 
-  .anime-find__input {
-    height: 48px;
-    font-size: var(--fs-lg);
+  .anime-find {
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .anime-grid {

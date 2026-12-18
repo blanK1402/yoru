@@ -1,0 +1,176 @@
+/* Anime page: two cards side by side, search on the left and downloads on the right, each half of
+   the width. The box rules (`subtitles-*` names, from when the subtitles page had them) are here. */
+
+/* Both cards take the height of the page, which fills the window (see AnimeDownloadPage). */
+.subtitles-page {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.subtitles-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background-color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+}
+
+/* A list: one page at a time (see Pager), so it does not scroll inside its card. */
+.subtitles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subtitles-list__item {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  color: var(--text);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.subtitles-list__item:hover {
+  background-color: var(--surface-2);
+}
+
+.subtitles-list__title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.subtitles-list__meta {
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitles-placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+
+.subtitles-placeholder p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .subtitles-page {
+    flex-direction: column;
+  }
+}
+
+.anime-page > .subtitles-card {
+  flex: 1 1 0;
+}
+
+/* The search field and its button on one line. */
+.anime-search {
+  display: flex;
+  gap: 8px;
+}
+
+.anime-search__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.anime-page__count {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* A new search is on its way: the old results stay, faded. */
+.anime-page__stale {
+  opacity: 0.5;
+}
+
+/* ---- a row with a cover: a result of the search, or an anime of the downloads */
+
+.anime-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.anime-row .subtitles-list__title {
+  font-size: var(--fs-base);
+}
+
+.anime-row__cover {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 126px;
+  overflow: hidden;
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border-radius: var(--r-xs);
+}
+
+.anime-row__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.anime-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.anime-row__offers {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.anime-row__offer {
+  margin: 2px 6px 0 0;
+  padding: 0 7px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+/* The dub is what the choice of audio depends on, so it carries the accent. */
+.anime-row__offer--dub {
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border-color: var(--accent-ink);
+}

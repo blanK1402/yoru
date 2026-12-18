@@ -1,0 +1,88 @@
+/* A title of reanime: the banner of a series (AnimeSeriesPage.css), then its details in two columns
+   of name and value, its rankings and tags, and the titles related to it as a row of posters. */
+
+.anime-title {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.anime-title--loading {
+  min-height: 60vh;
+}
+
+.anime-title__details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
+}
+
+.anime-title__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px 32px;
+  margin: 0;
+}
+
+.anime-title__fact {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.anime-title__fact dt {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.anime-title__fact dd {
+  margin: 0;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.anime-title__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anime-title__group-title {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.anime-title__rankings,
+.anime-title__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anime-title__rankings li {
+  padding: 4px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  background-color: var(--surface-2);
+}
+
+@media (max-width: 600px) {
+  .anime-title__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .anime-title__fact {
+    grid-template-columns: 9em minmax(0, 1fr);
+  }
+}

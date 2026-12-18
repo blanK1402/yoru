@@ -1,0 +1,30 @@
+import type { MessageKey } from '../i18n'
+import { usePreferences } from '../preferences/usePreferences'
+import './VideoStatusBadge.css'
+
+/** Status of an episode in the queue: a download status, `deleted`, or null when it is only on disk. */
+export type VideoStatus = 'ready' | 'downloading' | 'queued' | 'paused' | 'failed' | 'deleted' | null
+
+const STATUS: Record<NonNullable<VideoStatus>, { label: MessageKey; tone: string }> = {
+  ready: { label: 'downloads.statusReady', tone: 'ready' },
+  downloading: { label: 'downloads.statusDownloading', tone: 'downloading' },
+  queued: { label: 'downloads.statusQueued', tone: 'queued' },
+  paused: { label: 'downloads.statusPaused', tone: 'queued' },
+  failed: { label: 'downloads.statusFailed', tone: 'failed' },
+  deleted: { label: 'management.stateDeleted', tone: 'muted' },
+}
+
+interface VideoStatusBadgeProps {
+  status: VideoStatus
+  /** Text in place of the default label of the status. */
+  label?: string
+}
+
+/** Small label with the status of a video. Colours follow the status: accent, danger or muted. */
+function VideoStatusBadge({ status, label }: VideoStatusBadgeProps) {
+  const { t } = usePreferences()
+  const entry = status === null ? { label: 'management.stateStored' as MessageKey, tone: 'muted' } : STATUS[status]
+  return <span className={`video-badge video-badge--${entry.tone}`}>{label ?? t(entry.label)}</span>
+}
+
+export default VideoStatusBadge

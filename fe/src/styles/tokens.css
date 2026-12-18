@@ -1,0 +1,147 @@
+/*
+ * Design tokens ("Yoru": the city at night, a near-black blue and an electric cyan). Every colour,
+ * size and radius of the app comes from here; components read these variables and never write raw
+ * values of their own. Titles use Chakra Petch, the rest IBM Plex Sans.
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0a0d14;
+  /* Cards and panels sit on --panel; fields, rows and chips on --surface. */
+  --panel: #0f141e;
+  --surface: #161d2b;
+  --surface-2: #1f2839;
+  --surface-3: #2a3550;
+  --line: #26304a;
+  --text: #eef3ff;
+  --text-muted: #8f9ab3;
+  --accent: #3ee0ff;
+  --accent-hover: #7debff;
+  --on-accent: #04121a;
+  /* The cyan where it is text or a stroke. */
+  --accent-ink: #7debff;
+  /* A badge's ground in the accent (the "N nuevos" of a series). */
+  --accent-soft: #0f3340;
+  /* The cyan on the dark stages (banner, player), the same in both themes. */
+  --accent-on-dark: #3ee0ff;
+  /* The ground of the dark stages, the same in both themes. */
+  --stage: #0a0d14;
+  /* What is downloading now. */
+  --busy: #b69cff;
+  --danger: #ff6b7d;
+  --on-danger: #04121a;
+  --success: #6ee7a8;
+
+  /* Translucent layers over pictures and video (controls, duration, scrims). */
+  --scrim: rgb(4 6 12 / 0.6);
+  --scrim-strong: rgb(4 6 12 / 0.85);
+  --on-scrim: #ffffff;
+  --player-bg: #000000;
+  --overlay: rgb(4 6 12 / 0.6);
+  --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.5);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #eef3ff;
+  --panel: #ffffff;
+  --surface: #e1e8f7;
+  --surface-2: #d2dbef;
+  --surface-3: #bcc8e2;
+  --line: #c9d3ea;
+  --text: #0a0d14;
+  --text-muted: #4f5a73;
+  --accent: #3ee0ff;
+  --accent-hover: #1fcdf0;
+  --on-accent: #04121a;
+  --accent-ink: #0a7590;
+  --accent-soft: #cdf6ff;
+  --accent-on-dark: #3ee0ff;
+  --stage: #0a0d14;
+  --busy: #6d4fd6;
+  --danger: #d33a4f;
+  --on-danger: #ffffff;
+  --success: #1a8a55;
+
+  --scrim: rgb(4 6 12 / 0.6);
+  --scrim-strong: rgb(4 6 12 / 0.85);
+  --on-scrim: #ffffff;
+  --player-bg: #000000;
+  --overlay: rgb(10 13 20 / 0.35);
+  --shadow-pop: 0 10px 32px rgb(10 13 20 / 0.16);
+}
+
+:root {
+  /* Type */
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Titles: the series, the sections and the pages. */
+  --font-display: 'Chakra Petch', 'IBM Plex Sans', system-ui, sans-serif;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-body: 15px;
+  --fs-base: 16px;
+  --fs-lg: 18px;
+  --fs-h3: 20px;
+  --fs-xl: 22px;
+  --fs-h2: 24px;
+  --fs-2xl: 28px;
+  --fs-h1: 32px;
+  --fs-3xl: 36px;
+  --fs-display: 40px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+  --fw-display: 700;
+  --lh-tight: 1.25;
+  --lh-body: 1.45;
+
+  /* Space: multiples of 4 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 28px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --section-gap: 40px;
+  --page-pad: 24px;
+
+  /* Shape */
+  --r-xs: 4px;
+  --r-pill: 8px;
+  --r-thumb: 10px;
+  --r-feature: 14px;
+  --r-round: 999px;
+
+  /* Sizes */
+  --touch: 44px;
+  --icon: 22px;
+  --stroke: 1.8;
+  --topbar-h: 64px;
+  --panel-w: 400px;
+  --content-max: 1760px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+
+  /* Keyboard focus ring: drawn on :focus-visible only. */
+  --focus-ring: 2px solid var(--accent-ink);
+  --focus-ring-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --section-gap: 26px;
+    --page-pad: 16px;
+    --topbar-h: 52px;
+  }
+}

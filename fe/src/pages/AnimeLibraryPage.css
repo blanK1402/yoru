@@ -1,0 +1,476 @@
+/* The anime library, as Crunchyroll's home: the banner edge to edge, the episodes to carry on with
+   in a row that scrolls sideways, then the catalogue with its search and its filters. */
+
+.anime-library {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+/* --- The banner's turns ---------------------------------------------------------------------- */
+
+.anime-carousel {
+  position: relative;
+}
+
+.anime-carousel__dots {
+  position: absolute;
+  z-index: 1;
+  bottom: 22px;
+  left: 16px;
+  display: flex;
+  gap: 8px;
+  padding-left: 0;
+}
+
+/* Crunchyroll's marks: short bars, the current one long and in the accent colour. */
+.anime-carousel__dot {
+  width: 18px;
+  height: 6px;
+  padding: 0;
+  background-color: rgb(241 241 241 / 35%);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: width var(--t-med) var(--ease), background-color var(--t-med) var(--ease);
+}
+
+.anime-carousel__dot:hover {
+  background-color: rgb(241 241 241 / 60%);
+}
+
+.anime-carousel__dot--on,
+.anime-carousel__dot--on:hover {
+  width: 40px;
+  background-color: var(--accent-on-dark);
+}
+
+/* --- The managers' bar: the views and their tools ------------------------------------------- */
+
+.anime-library__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+/* With no banner above it, the bar is the first thing on the page and keeps the page's margin. */
+.anime-library__admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anime-library__admin .button {
+  text-decoration: none;
+}
+
+.anime-library__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--surface-2);
+}
+
+.anime-library__empty p {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.anime-library__empty .anime-library__empty-title {
+  font-size: var(--fs-xl);
+  color: var(--text);
+}
+
+/* --- Continue watching: a row that scrolls sideways ----------------------------------------- */
+
+.anime-continue {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.anime-continue__track {
+  display: grid;
+  grid-auto-columns: minmax(260px, calc((100% - 3 * 16px) / 4));
+  grid-auto-flow: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.anime-cw {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.anime-cw__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.anime-cw__frame {
+  position: relative;
+  display: block;
+  margin-bottom: 6px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--surface-2);
+}
+
+.anime-cw__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.anime-cw__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background-color: rgb(0 0 0 / 45%);
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+.anime-cw__link:hover .anime-cw__play,
+.anime-cw__link:focus-visible .anime-cw__play {
+  opacity: 1;
+}
+
+.anime-cw__left {
+  position: absolute;
+  right: 6px;
+  bottom: 10px;
+  padding: 1px 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: #ffffff;
+  background-color: rgb(0 0 0 / 75%);
+}
+
+.anime-cw__series {
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.anime-cw__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* --- The catalogue --------------------------------------------------------------------------- */
+
+.anime-browse {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.anime-browse__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.anime-browse__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The search, as Crunchyroll's: a wide field with large text and a line under it. */
+.anime-find {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 4px;
+  border-bottom: 2px solid var(--surface-3);
+  transition: border-color var(--t-med) var(--ease);
+}
+
+.anime-find:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+.anime-find__icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.anime-find__input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-xl);
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.anime-find__input::placeholder {
+  color: var(--text-muted);
+}
+
+.anime-find__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.anime-find__clear {
+  display: grid;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.anime-find__clear:hover {
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+.anime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 32px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anime-card {
+  min-width: 0;
+}
+
+.anime-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.anime-card__frame {
+  position: relative;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.anime-card__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+/* A series with episodes downloading: a light in the corner that breathes. */
+.anime-card__pulse {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--anime-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 45%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anime-card__pulse {
+    animation: anime-breathe 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes anime-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* With a mouse, the poster turns into the series' facts, as Crunchyroll's cards do. */
+.anime-card__hover {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  overflow: hidden;
+  color: var(--anime-hero-text);
+  background-color: rgb(20 21 23 / 94%);
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+@media (hover: hover) {
+  .anime-card__hover {
+    display: flex;
+  }
+
+  .anime-card__link:hover .anime-card__hover,
+  .anime-card__link:focus-visible .anime-card__hover {
+    opacity: 1;
+  }
+}
+
+.anime-card__hover-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.anime-card__hover-facts,
+.anime-card__hover-genres,
+.anime-card__hover-line {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--anime-hero-muted);
+}
+
+.anime-card__hover-play {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  margin-top: auto;
+  place-items: center;
+  color: var(--accent-on-dark);
+}
+
+.anime-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.anime-card__line {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* --- Selecting series to remove (administrators) ---------------------------------------------- */
+
+.anime-card__frame .anime-card__check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.anime-card--selected .anime-poster {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* --- Narrower screens ------------------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .anime-continue__track {
+    grid-auto-columns: minmax(240px, 42%);
+  }
+}
+
+@media (max-width: 600px) {
+  .anime-library {
+    gap: 28px;
+  }
+
+  /* The marks centred at the foot of the dark stage, under the buttons. */
+  .anime-carousel__dots {
+    right: 0;
+    bottom: 16px;
+    left: 0;
+    justify-content: center;
+  }
+
+  .anime-carousel .anime-banner__body {
+    padding-bottom: 44px;
+  }
+
+  /* The row runs to the edges of the screen, as an app's does. */
+  .anime-continue__track {
+    grid-auto-columns: 72%;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--anime-bleed-x));
+    padding: 0 var(--anime-bleed-x) 8px;
+    scroll-padding: 0 var(--anime-bleed-x);
+  }
+
+  .anime-browse__head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* The filters on one line that scrolls sideways, never squeezing one another. */
+  .anime-browse__filters {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * var(--anime-bleed-x));
+    padding: 0 var(--anime-bleed-x) 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .anime-browse__filters > * {
+    flex-shrink: 0;
+  }
+
+  .anime-find__input {
+    height: 48px;
+    font-size: var(--fs-lg);
+  }
+
+  .anime-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+}
+
+@media (min-width: 420px) and (max-width: 600px) {
+  .anime-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

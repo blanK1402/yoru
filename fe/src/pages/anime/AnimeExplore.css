@@ -1,0 +1,254 @@
+/* The "Explorar" view of the anime page: reanime's top 10, its home lists as rows of posters, and
+   the week's schedule. The posters and their titles are the library's (.anime-card__*). */
+
+.anime-explore {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+.anime-explore__section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.anime-explore__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.anime-explore__empty {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+/* A poster while its row loads. */
+.anime-explore__placeholder {
+  background-color: var(--surface-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anime-explore__placeholder {
+    animation: anime-explore-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes anime-explore-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* A title that is already in the library: a quiet mark on the poster's top edge. */
+.anime-explore__owned {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px 6px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--anime-hero-text);
+  background-color: rgb(20 21 23 / 82%);
+}
+
+/* The last tile of a row, which brings the next part of the list. */
+.anime-explore__more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  border: 1px solid var(--surface-3);
+  cursor: pointer;
+  transition: background-color var(--t-med) var(--ease);
+}
+
+.anime-explore__more:hover:not(:disabled) {
+  background-color: var(--surface-3);
+}
+
+.anime-explore__more:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* --- The top 10: a large number beside each poster ------------------------------------------- */
+
+.anime-rank {
+  /* The column of the number; a number of two figures runs under the poster, as on Crunchyroll. */
+  --rank-column: clamp(44px, 4.6vw, 60px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.anime-rank__row {
+  display: flex;
+  align-items: flex-end;
+}
+
+.anime-rank__number {
+  flex: 0 0 var(--rank-column);
+  font-size: clamp(64px, 7vw, 96px);
+  font-weight: 700;
+  line-height: 0.78;
+  text-align: right;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: var(--bg);
+  -webkit-text-stroke: 2px var(--text-muted);
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+}
+
+.anime-rank:hover .anime-rank__number,
+.anime-rank:focus-visible .anime-rank__number {
+  -webkit-text-stroke-color: var(--accent);
+}
+
+/* The poster is drawn over the number. */
+.anime-rank__frame {
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.anime-rank__text {
+  padding-left: var(--rank-column);
+}
+
+.anime-rank__row + .anime-rank__text {
+  margin-top: 6px;
+}
+
+.anime-card__line.anime-rank__text:empty {
+  display: none;
+}
+
+/* --- The schedule ------------------------------------------------------------------------------ */
+
+.anime-explore__week {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anime-schedule__days {
+  flex-wrap: wrap;
+}
+
+.anime-schedule__placeholder {
+  height: 240px;
+}
+
+.anime-schedule {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+.anime-schedule--stale {
+  opacity: 0.6;
+}
+
+.anime-schedule__row {
+  display: grid;
+  grid-template-columns: 4.5em 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 4px;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--surface-2);
+  transition: background-color var(--t-med) var(--ease);
+}
+
+.anime-schedule__row:hover {
+  background-color: var(--surface-2);
+}
+
+.anime-schedule__time {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.anime-schedule__cover {
+  width: 40px;
+}
+
+.anime-schedule__cover .anime-poster__blank {
+  font-size: var(--fs-lg);
+}
+
+.anime-schedule__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.anime-schedule__title {
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.anime-schedule__meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.anime-schedule__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .anime-explore {
+    gap: 32px;
+  }
+
+  .anime-schedule__row {
+    grid-template-columns: 3.6em 36px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .anime-schedule__cover {
+    width: 36px;
+  }
+
+  .anime-schedule__tags {
+    grid-column: 3;
+    justify-content: flex-start;
+  }
+}

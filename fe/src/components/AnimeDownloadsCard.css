@@ -1,0 +1,154 @@
+/* The downloads card. Its box is a card of the anime page (AnimeDownloadPage.css); its anime rows are
+   the page's; the bars are DownloadsModule.css's.
+   This sets its head and the rows of the episodes of an open anime. */
+
+.anime-downloads__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--surface-2);
+}
+
+/* Small in the head: the rows below carry the big covers. */
+.anime-downloads__head .anime-downloads__cover {
+  width: 40px;
+  height: 60px;
+}
+
+.anime-downloads__heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.anime-downloads__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.anime-downloads__summary {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.anime-downloads__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+/* Bytes done over the size, and the percent. */
+.anime-downloads__size {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bar of a row sits between its title and its numbers. */
+.anime-row__text .downloads__bar,
+.anime-episode__main .downloads__bar {
+  margin: 3px 0 1px;
+}
+
+/* ---- the episodes of an open anime */
+
+.anime-downloads__episodes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anime-episode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px 8px 12px;
+  border-left: 3px solid transparent;
+  border-radius: var(--r-pill);
+}
+
+.anime-episode:hover {
+  background-color: var(--surface-2);
+}
+
+/* The episode downloading now is marked like the chosen video of the subtitles list. */
+.anime-episode--running {
+  background-color: var(--surface-2);
+  border-left-color: var(--accent-ink);
+}
+
+.anime-episode__code {
+  flex: 0 0 auto;
+  min-width: 38px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.anime-episode--running .anime-episode__code {
+  color: var(--accent-ink);
+}
+
+.anime-episode__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.anime-episode__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.anime-episode__name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+/* Why it failed, in full: it is what the user needs to read. */
+.anime-episode__error {
+  font-size: var(--fs-sm);
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.anime-episode__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* An anime's row with its actions beside it (pause, cancel, remove) on the same line. */
+.anime-folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.anime-folder .anime-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.anime-folder__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}

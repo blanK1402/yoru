@@ -1,0 +1,375 @@
+/* The anime module, laid out the way Crunchyroll lays out its pages (a banner edge to edge, rows of
+   posters, episodes as 16:9 cards), in Yoru's colours and fonts. The banner is a dark stage in
+   both themes. */
+
+.anime-scope {
+  --anime-accent: var(--accent);
+  /* The text on the banner, which is dark in both themes. */
+  --anime-hero-text: #f1f1f1;
+  --anime-hero-muted: rgb(241 241 241 / 72%);
+  --anime-stage: var(--stage);
+  /* How far the banner reaches past the page's padding, to touch the edges of the content area. */
+  --anime-bleed-x: var(--s-8);
+  --anime-bleed-top: var(--s-8);
+}
+
+/* Phones: the page's padding is 4px 12px there (App.css). */
+@media (max-width: 600px) {
+  .anime-scope {
+    --anime-bleed-x: 12px;
+    --anime-bleed-top: 4px;
+  }
+}
+
+/* --- Poster --------------------------------------------------------------------------------- */
+
+.anime-poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background-color: var(--surface-2);
+}
+
+.anime-poster__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A series without a picture: the first sign of its title, large. */
+.anime-poster__blank {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-size: var(--fs-display);
+  color: color-mix(in srgb, var(--anime-accent) 70%, var(--anime-hero-text));
+  background:
+    radial-gradient(120% 80% at 30% 20%, color-mix(in srgb, var(--anime-accent) 22%, transparent), transparent 70%),
+    var(--anime-stage);
+}
+
+/* --- Badges and tags ------------------------------------------------------------------------ */
+
+.anime-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--on-accent);
+  background-color: var(--anime-accent);
+}
+
+.anime-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+  border: 1px solid var(--surface-3);
+}
+
+/* How much is seen: a line along the bottom of a picture. */
+.anime-seen {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background-color: rgb(255 255 255 / 25%);
+}
+
+.anime-seen > span {
+  display: block;
+  height: 100%;
+  background-color: var(--anime-accent);
+}
+
+/* Dropdowns and buttons in capitals, as Crunchyroll's are. */
+.anime-caps {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* --- The banner ------------------------------------------------------------------------------ */
+
+.anime-banner {
+  /* The accent of the dark stage, in both themes. */
+  --anime-accent: var(--accent-on-dark);
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(380px, 44vw, 560px);
+  margin: calc(-1 * var(--anime-bleed-top)) calc(-1 * var(--anime-bleed-x)) 0;
+  overflow: hidden;
+  color: var(--anime-hero-text);
+  background-color: var(--anime-stage);
+  isolation: isolate;
+}
+
+.anime-banner__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* The art, blurred, fills the stage; the art itself stands on the right, its left edge fading out. */
+.anime-banner__blur {
+  position: absolute;
+  inset: -60px;
+  background-position: center 25%;
+  background-size: cover;
+  filter: blur(40px) saturate(1.25);
+  opacity: 0.5;
+}
+
+.anime-banner__image {
+  position: absolute;
+  top: 0;
+  right: 6%;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent 0%, #000000 28%, #000000 80%, transparent 100%);
+}
+
+.anime-banner__art::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    linear-gradient(90deg, rgb(15 15 15 / 95%) 0%, rgb(15 15 15 / 78%) 34%, transparent 60%),
+    linear-gradient(0deg, rgb(15 15 15 / 70%) 0%, transparent 35%);
+}
+
+.anime-banner__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(560px, 52%);
+  padding: 48px calc(var(--anime-bleed-x) + 16px) 56px;
+}
+
+.anime-banner__kicker {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--anime-accent);
+}
+
+.anime-banner__title {
+  margin: 0;
+  font-size: var(--fs-display);
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.anime-banner__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The facts under the title, separated by dots. */
+.anime-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--anime-hero-muted);
+}
+
+.anime-banner__meta > * + *::before {
+  margin: 0 8px;
+  content: '•';
+  opacity: 0.6;
+}
+
+.anime-banner__meta strong {
+  font-weight: 600;
+  color: var(--anime-hero-text);
+}
+
+.anime-banner__text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--anime-hero-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.anime-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.anime-banner__actions .button {
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 0;
+}
+
+/* Quiet buttons on the dark stage: an outline, as Crunchyroll's second button. */
+.anime-banner .button:not(.button--primary, .button--text-danger) {
+  color: var(--anime-accent);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--anime-accent);
+}
+
+.anime-banner .button:not(.button--primary, .button--text-danger):hover:not(:disabled) {
+  color: var(--on-accent);
+  background-color: var(--anime-accent);
+}
+
+.anime-banner .button--text-danger {
+  color: #ff8a80;
+  background-color: transparent;
+}
+
+/* How far into the episode to carry on with. */
+.anime-banner__resume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  font-size: var(--fs-sm);
+  color: var(--anime-hero-muted);
+}
+
+.anime-banner__resume .anime-seen {
+  position: static;
+  flex: 1;
+  height: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anime-banner__body {
+    animation: anime-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .anime-banner__art {
+    animation: anime-fade 600ms ease both;
+  }
+}
+
+@keyframes anime-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes anime-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1000px) {
+  .anime-banner__body {
+    width: min(520px, 62%);
+  }
+
+  .anime-banner__image {
+    right: 0;
+  }
+
+  .anime-banner__title {
+    font-size: var(--fs-2xl);
+  }
+}
+
+/* Phones: the art on top, as wide as the screen, and the text under it. */
+@media (max-width: 600px) {
+  .anime-banner {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .anime-banner__art {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .anime-banner__blur {
+    display: none;
+  }
+
+  .anime-banner__image {
+    position: static;
+    width: 100%;
+    height: 100%;
+    object-position: center 20%;
+    mask-image: none;
+  }
+
+  .anime-banner__art::after {
+    background: linear-gradient(0deg, var(--anime-stage) 0%, rgb(31 32 35 / 60%) 22%, transparent 50%);
+  }
+
+  .anime-banner__body {
+    z-index: 1;
+    width: auto;
+    margin-top: -96px;
+    padding: 0 16px 24px;
+    text-align: center;
+  }
+
+  .anime-banner__meta,
+  .anime-banner__actions,
+  .anime-banner__resume {
+    justify-content: center;
+  }
+
+  .anime-banner__resume {
+    max-width: none;
+  }
+
+  .anime-banner__title {
+    font-size: var(--fs-2xl);
+  }
+
+  .anime-banner__actions > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* --- Section headings ------------------------------------------------------------------------ */
+
+.anime-section-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.anime-section-title small {
+  margin-left: 10px;
+  font-size: var(--fs-md);
+  font-weight: 400;
+  color: var(--text-muted);
+}

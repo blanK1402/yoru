@@ -1,0 +1,120 @@
+/* An episode playing, as Crunchyroll's player page: the video on a black band edge to edge, then the
+   episode on the left and what comes next on the right. */
+
+.anime-watch {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+.anime-watch__stage {
+  margin: calc(-1 * var(--anime-bleed-top)) calc(-1 * var(--anime-bleed-x)) 0;
+  background-color: #000000;
+}
+
+/* The player as wide as the band allows, and never taller than the screen. */
+.anime-watch__player {
+  width: 100%;
+  max-width: calc((100vh - 160px) * 16 / 9);
+  margin: 0 auto;
+}
+
+.anime-watch__below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 32px;
+  align-items: start;
+}
+
+.anime-watch__info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.anime-watch__series {
+  width: fit-content;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.anime-watch__series:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.anime-watch__title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.anime-watch__meta {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.anime-watch__side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.anime-watch__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anime-watch__block-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.anime-watch__list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 1200px) {
+  .anime-watch__below {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .anime-watch__list {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* Stays at the top while the page scrolls, as the other players do. */
+@media (max-width: 1000px) {
+  .anime-watch__stage {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+}
+
+@media (max-width: 600px) {
+  .anime-watch {
+    gap: 16px;
+  }
+
+  .anime-watch__title {
+    font-size: var(--fs-lg);
+  }
+}

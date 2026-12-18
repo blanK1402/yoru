@@ -1,0 +1,347 @@
+/* A series, as Crunchyroll's series page: the banner edge to edge, then the episodes as 16:9 cards,
+   with the season and the order in dropdowns. The episode cards are shared with the player's page. */
+
+.anime-series {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.anime-series__banner {
+  min-height: clamp(420px, 46vw, 600px);
+}
+
+.anime-series__genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anime-series__genres li {
+  padding: 2px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--anime-hero-text);
+  background-color: rgb(241 241 241 / 12%);
+}
+
+.anime-series__synopsis p {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--anime-hero-muted);
+  white-space: pre-line;
+}
+
+.anime-series__synopsis .anime-series__synopsis-text--clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.anime-series__more {
+  margin-top: 4px;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--anime-accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.anime-series__episodes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.anime-series__episodes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.anime-series__season {
+  margin-right: auto;
+}
+
+.anime-series__path {
+  min-width: 0;
+  margin-top: -8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* --- Episode cards --------------------------------------------------------------------------- */
+
+.anime-episodes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anime-episodes--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px 16px;
+}
+
+.anime-ep {
+  min-width: 0;
+}
+
+.anime-ep__row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.anime-ep__frame {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--surface-2);
+}
+
+.anime-ep__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.anime-ep__image--blank {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 8px, rgb(127 127 127 / 8%) 8px 9px),
+    var(--surface-2);
+}
+
+.anime-ep__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background-color: rgb(0 0 0 / 45%);
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+a.anime-ep__row:hover .anime-ep__play,
+a.anime-ep__row:focus-visible .anime-ep__play {
+  opacity: 1;
+}
+
+/* The length in the lower corner, above the line of what was seen. */
+.anime-ep__length,
+.anime-ep__now {
+  position: absolute;
+  right: 6px;
+  bottom: 10px;
+  padding: 1px 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: #ffffff;
+  background-color: rgb(0 0 0 / 75%);
+}
+
+.anime-ep__now {
+  color: var(--on-accent);
+  text-transform: uppercase;
+  background-color: var(--anime-accent);
+}
+
+.anime-ep__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.anime-ep__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+a.anime-ep__row:hover .anime-ep__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.anime-ep--next .anime-ep__title,
+.anime-ep--current .anime-ep__title {
+  color: var(--accent-ink);
+}
+
+.anime-ep__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.anime-ep__meta:empty {
+  display: none;
+}
+
+.anime-ep__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.anime-ep--watched .anime-ep__state {
+  color: var(--accent-ink);
+}
+
+.anime-ep--missing .anime-ep__frame,
+.anime-ep--missing .anime-ep__text,
+.anime-ep--failed .anime-ep__row {
+  opacity: 0.55;
+}
+
+/* Download this episode (who manages the downloads): a button over its empty frame. */
+.anime-ep__download {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 34px;
+  padding: 0 var(--s-3);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border: 0;
+  cursor: pointer;
+}
+
+.anime-ep__download:hover {
+  background-color: var(--accent-hover);
+}
+
+.anime-spin {
+  animation: anime-spin 900ms linear infinite;
+}
+
+@keyframes anime-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A list: the frame on the left and the text beside it (beside the player, and on phones). */
+.anime-ep--compact .anime-ep__row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 6px;
+}
+
+a.anime-ep--compact .anime-ep__row:hover,
+.anime-ep--compact a.anime-ep__row:hover {
+  background-color: var(--surface);
+}
+
+.anime-ep--compact .anime-ep__title {
+  font-size: var(--fs-md);
+}
+
+.anime-ep--compact .anime-ep__download {
+  top: 6px;
+  left: 6px;
+}
+
+.anime-ep--current .anime-ep__row {
+  background-color: var(--surface);
+}
+
+@media (max-width: 600px) {
+  .anime-series {
+    gap: 24px;
+  }
+
+  .anime-series__genres {
+    justify-content: center;
+  }
+
+  .anime-series__synopsis {
+    text-align: left;
+  }
+
+  /* Phones: one episode per line, the frame on the left, as Crunchyroll's app shows them. */
+  .anime-episodes--grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .anime-episodes--grid .anime-ep__row,
+  .anime-ep--compact .anime-ep__row {
+    display: grid;
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 6px 0;
+  }
+
+  .anime-episodes--grid .anime-ep__title {
+    font-size: var(--fs-md);
+  }
+
+  .anime-ep__download {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-spin {
+    animation-duration: 3s;
+  }
+
+  .anime-ep__play {
+    transition: none;
+  }
+}

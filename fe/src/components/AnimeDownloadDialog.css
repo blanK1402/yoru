@@ -1,0 +1,382 @@
+/* Dialog to download an anime: the modal base sets the look; this sets the layout and the content.
+   Flexbox only, as the rest of the admin screens. */
+
+.anime-dialog {
+  width: min(980px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+}
+
+.anime-dialog--single {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.anime-dialog--single .anime-dialog__footer {
+  justify-content: flex-end;
+}
+
+.anime-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: calc(100vh - 48px);
+  padding: 22px 24px 18px;
+  overflow: hidden;
+}
+
+/* ---- header: poster, title, details, what it offers */
+
+.anime-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.anime-dialog__cover {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 108px;
+  object-fit: cover;
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border-radius: var(--r-pill);
+}
+
+.anime-dialog__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.anime-dialog__title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.anime-dialog__meta {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.anime-dialog__offers {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.anime-dialog__offer {
+  margin: 0 6px 0 0;
+  padding: 1px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: 4px;
+}
+
+.anime-dialog__offer--dub {
+  color: var(--on-accent);
+  background-color: var(--accent);
+}
+
+/* ---- two columns: the options on the left, the episodes on the right */
+
+.anime-dialog__columns {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 24px;
+  min-height: 0;
+}
+
+.anime-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.anime-dialog__panel--options {
+  flex: 2 1 0;
+  padding-right: 24px;
+  border-right: 1px solid var(--surface-2);
+}
+
+.anime-dialog__panel--episodes {
+  flex: 3 1 0;
+}
+
+.anime-dialog__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.anime-dialog__panel-title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.anime-dialog__pill {
+  padding: 2px 10px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.anime-dialog__check-all {
+  margin-left: auto;
+}
+
+/* The list takes the height the options column has, left after its own head: the dialog keeps the
+   height of its options whatever the number of episodes. Its basis is 0, so the episodes do not
+   make the dialog taller; the list scrolls inside that height. */
+.anime-dialog__episodes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 0;
+  min-height: 120px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+}
+
+.anime-dialog__episode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  user-select: none;
+}
+
+.anime-dialog__episode:hover {
+  background-color: var(--surface-3);
+}
+
+.anime-dialog__episode--on {
+  background-color: var(--surface-2);
+}
+
+/* Not available with the chosen audio (no dub): shown, so the gap is clear, but not choosable. */
+.anime-dialog__episode--off {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.anime-dialog__episode--off:hover {
+  background-color: transparent;
+}
+
+.anime-dialog__code {
+  flex: 0 0 auto;
+  min-width: 38px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.anime-dialog__episode-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.anime-dialog__tag {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+/* ---- options: one block per choice, with its label and hint */
+
+.anime-dialog__option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.anime-dialog__option + .anime-dialog__option {
+  padding-top: 16px;
+  border-top: 1px solid var(--surface-2);
+}
+
+.anime-dialog__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.anime-dialog__hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---- footer: what will be queued, and the actions */
+
+.anime-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--surface-2);
+}
+
+.anime-dialog__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.anime-dialog__summary-main {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.anime-dialog__summary-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.anime-dialog__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* On a narrow window (a phone) the dialog takes the whole screen and has one scroll: the header
+   and the footer stay in place, and between them the options and the episodes scroll together. */
+@media (max-width: 760px) {
+  .anime-dialog:not(.anime-dialog--single) {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .anime-dialog--single {
+    max-height: calc(100dvh - 32px);
+  }
+
+  .anime-dialog__form {
+    gap: 12px;
+    max-height: none;
+    height: 100%;
+    padding: 14px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .anime-dialog--single .anime-dialog__form {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .anime-dialog__header {
+    gap: 12px;
+  }
+
+  .anime-dialog__cover {
+    width: 48px;
+    height: 72px;
+  }
+
+  .anime-dialog__title {
+    font-size: var(--fs-lg);
+  }
+
+  .anime-dialog__columns {
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .anime-dialog__panel {
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+
+  .anime-dialog__panel--options {
+    padding-right: 0;
+    padding-bottom: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--surface-2);
+  }
+
+  /* The count and "select all" stay in view while the episodes scroll under them. */
+  .anime-dialog__panel-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 6px 0;
+    background-color: var(--surface);
+  }
+
+  /* No scroll of its own: the whole body scrolls, so a finger never gets stuck in a nested list. */
+  .anime-dialog__episodes {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: visible;
+    padding: 0;
+  }
+
+  .anime-dialog__episode {
+    min-height: 44px;
+    padding: 8px;
+  }
+
+  .anime-dialog__footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .anime-dialog--single .anime-dialog__footer {
+    justify-content: flex-start;
+  }
+
+  .anime-dialog__actions {
+    margin-left: 0;
+  }
+
+  .anime-dialog__actions > * {
+    flex: 1 1 0;
+  }
+}

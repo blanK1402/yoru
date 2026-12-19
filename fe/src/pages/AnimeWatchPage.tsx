@@ -1,12 +1,15 @@
+import { useMemo, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { Player } from 'player-kit'
 
 import '../components/Button.css'
 import StatusMessage from '../components/StatusMessage'
-import { useActiveUser } from '../context/useUser'
+import { useActiveUser, useUser } from '../context/useUser'
 import { useApiResource } from '../hooks/useApiResource'
-import LocalPlayer from '../player/LocalPlayer'
+import { useWatchProgress } from '../hooks/useWatchProgress'
 import { usePreferences } from '../preferences/usePreferences'
 import { episodeUrl, seriesPath, seriesUrl, type AnimeSeries } from '../services/animeLibrary'
+import { episodeSource, episodeSubtitles } from '../services/episodePlayer'
 import type { LocalVideo } from '../services/localMedia'
 import { episodeLabel, minutesOf } from './anime/animeShared'
 import { EpisodeRow } from './anime/EpisodeList'
@@ -14,6 +17,21 @@ import './anime/anime.css'
 import './AnimeSeriesPage.css'
 import './AnimeWatchPage.css'
 import NotFoundPage from './NotFoundPage'
+
+/** The player of one episode, which keeps its watch progress. */
+function EpisodePlayer({ videoId, onEnded }: { videoId: number; onEnded: () => void }) {
+  const { language } = usePreferences()
+  const { isAdmin } = useUser()
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const source = useMemo(() => episodeSource(videoId), [videoId])
+  // Only administrators may use OpenSubtitles.
+  const subtitles = useMemo(() => (isAdmin ? episodeSubtitles(videoId) : undefined), [isAdmin, videoId])
+  // After the player's own effects, so the <video> is in videoRef.
+  useWatchProgress(videoRef, videoId)
+  return (
+    <Player source={source} language={language} subtitles={subtitles} videoRef={videoRef} onEnded={onEnded} />
+  )
+}
 
 /**
  * An episode playing, `/anime/watch/:videoId`, laid out as Crunchyroll's player page: the video on a
@@ -60,7 +78,7 @@ function AnimeWatchPage() {
     <div className="anime-scope anime-watch">
       <div className="anime-watch__stage">
         <div className="anime-watch__player">
-          <LocalPlayer key={video.id} video={video} onEnded={playNext} />
+          <EpisodePlayer key={video.id} videoId={video.id} onEnded={playNext} />
         </div>
       </div>
 

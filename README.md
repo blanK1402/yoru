@@ -9,7 +9,8 @@ the same network, also as an installable web app and an Android app.
 - **Downloads** of episodes with sub, dub or both audio tracks, in the quality asked for: a queue that survives
   restarts, resumes broken segments, and has pause, retry and a speed limit (through `reanime-kit`).
 - **Player** with every audio track and subtitle of the MKV, subtitles beside it, and an OpenSubtitles search that
-  syncs the file to the episode (through [subs-kit](https://github.com/blanK1402/subs-kit)).
+  syncs the file to the episode (through [subs-kit](https://github.com/blanK1402/subs-kit) on the API and
+  [player-kit](https://github.com/blanK1402/player-kit) on the web).
 - **Accounts** with passwords and two roles: `admin` manages everything, `user` watches.
 
 Stack: FastAPI, SQLAlchemy and Alembic on PostgreSQL; React, TypeScript and Vite; Flutter with media_kit.

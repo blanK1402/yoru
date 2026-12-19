@@ -22,8 +22,6 @@ const apiTarget = 'http://localhost:8101'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // player-kit ships its TypeScript source: Vite compiles it as the app's own code.
-  optimizeDeps: { exclude: ['player-kit'] },
   server: {
     host: true,
     port: 5175,

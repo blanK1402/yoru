@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Player } from '@blank1402/player-kit'
-import '@blank1402/player-kit/style.css'
+import { Player } from '@roger1402/player-kit'
+import '@roger1402/player-kit/style.css'
 
 import '../components/Button.css'
 import StatusMessage from '../components/StatusMessage'

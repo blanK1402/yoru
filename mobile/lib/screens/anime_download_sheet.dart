@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import '../state/download_defaults.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -52,6 +53,14 @@ class _AnimeDownloadSheetState extends State<_AnimeDownloadSheet> {
   @override
   void initState() {
     super.initState();
+    DownloadDefaults.load().then((defaults) {
+      if (mounted) {
+        setState(() {
+          _audio = defaults.audio;
+          _quality = defaults.quality;
+        });
+      }
+    });
     _load();
   }
 

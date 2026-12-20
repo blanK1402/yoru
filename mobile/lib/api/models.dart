@@ -145,22 +145,33 @@ class AnimeHit {
     this.cover,
     this.genres = const [],
     this.description,
+    this.banner,
+    this.score,
+    this.nextEpisode,
+    this.nextEpisodeAt,
   });
 
-  factory AnimeHit.fromJson(Map<String, dynamic> json) => AnimeHit(
-        animeId: json['anime_id'] as String,
-        title: json['title'] as String? ?? '',
-        nativeTitle: json['native_title'] as String?,
-        year: _int(json['year']),
-        format: json['format'] as String?,
-        status: json['status'] as String?,
-        episodes: _int(json['episodes']),
-        subbed: _int(json['subbed']),
-        dubbed: _int(json['dubbed']),
-        cover: json['cover'] as String?,
-        genres: _strings(json['genres']),
-        description: json['description'] as String?,
-      );
+  factory AnimeHit.fromJson(Map<String, dynamic> json) {
+    final next = json['next_episode'];
+    return AnimeHit(
+      animeId: json['anime_id'] as String,
+      title: json['title'] as String? ?? '',
+      nativeTitle: json['native_title'] as String?,
+      year: _int(json['year']),
+      format: json['format'] as String?,
+      status: json['status'] as String?,
+      episodes: _int(json['episodes']),
+      subbed: _int(json['subbed']),
+      dubbed: _int(json['dubbed']),
+      cover: json['cover'] as String?,
+      genres: _strings(json['genres']),
+      description: json['description'] as String?,
+      banner: json['banner'] as String?,
+      score: _int(json['score']),
+      nextEpisode: next is Map ? _int(next['number']) : null,
+      nextEpisodeAt: next is Map ? _date(next['airing_at']) : null,
+    );
+  }
 
   final String animeId;
   final String title;
@@ -174,7 +185,75 @@ class AnimeHit {
   final String? cover;
   final List<String> genres;
   final String? description;
+
+  /// The wide picture, when reanime has one.
+  final String? banner;
+
+  /// AniList's average score, 1-100.
+  final int? score;
+
+  /// The next episode of a title still airing, and when it airs.
+  final int? nextEpisode;
+  final DateTime? nextEpisodeAt;
 }
+
+/// A title of Descubrir: one of reanime's top, of its home lists or of the weekly schedule, with
+/// what that place adds to it.
+class DiscoverItem {
+  DiscoverItem({required this.hit, this.rank, this.episode, this.airedAt, this.airsAt, this.aired = false});
+
+  factory DiscoverItem.fromJson(Map<String, dynamic> json) => DiscoverItem(
+        hit: AnimeHit.fromJson(json),
+        rank: _int(json['rank']),
+        episode: _int(json['episode']),
+        airedAt: _date(json['aired_at']),
+        airsAt: _date(json['airs_at']),
+        aired: json['aired'] as bool? ?? false,
+      );
+
+  final AnimeHit hit;
+
+  /// In the top: 1 is the most watched of the period.
+  final int? rank;
+
+  /// The episode that came out (latest aired) or that airs (schedule).
+  final int? episode;
+  final DateTime? airedAt;
+  final DateTime? airsAt;
+
+  /// In the schedule: whether it is out already.
+  final bool aired;
+}
+
+/// A part of one of reanime's home lists; `nextCursor` asks for the next one.
+class DiscoverPage {
+  DiscoverPage({required this.items, this.nextCursor});
+
+  factory DiscoverPage.fromJson(Map<String, dynamic> json) => DiscoverPage(
+        items: _items(json['results']),
+        nextCursor: json['next_cursor'] as String?,
+      );
+
+  final List<DiscoverItem> items;
+  final String? nextCursor;
+}
+
+/// A day of the weekly schedule. `date` is `YYYY-MM-DD` in the time zone asked for.
+class DiscoverDay {
+  DiscoverDay({required this.date, required this.episodes});
+
+  factory DiscoverDay.fromJson(Map<String, dynamic> json) =>
+      DiscoverDay(date: json['date'] as String? ?? '', episodes: _items(json['episodes']));
+
+  final String date;
+  final List<DiscoverItem> episodes;
+}
+
+List<DiscoverItem> _items(dynamic value) =>
+    value is List ? value.whereType<Map<String, dynamic>>().map(DiscoverItem.fromJson).toList() : const [];
+
+/// An ISO 8601 date of the API, in this phone's time; null when missing or unreadable.
+DateTime? _date(dynamic value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 /// An episode reanime lists for a title.
 class AnimeEpisode {
@@ -211,8 +290,9 @@ class AnimeSeriesCard {
     this.status,
     this.totalEpisodes,
     this.genres = const [],
-    this.resumeVideoId,
-    this.resumeNumber,
+    this.airing = false,
+    this.lastWatchedAt,
+    this.resume,
   });
 
   factory AnimeSeriesCard.fromJson(Map<String, dynamic> json) {
@@ -231,8 +311,9 @@ class AnimeSeriesCard {
       totalEpisodes: _int(json['total_episodes']),
       hasPoster: json['has_poster'] as bool? ?? false,
       genres: _strings(json['genres']),
-      resumeVideoId: resume is Map ? _int(resume['video_id']) : null,
-      resumeNumber: resume is Map ? _int(resume['number']) : null,
+      airing: json['airing'] as bool? ?? false,
+      lastWatchedAt: _date(json['last_watched_at']),
+      resume: resume is Map<String, dynamic> && _int(resume['video_id']) != null ? AnimeResume.fromJson(resume) : null,
     );
   }
 
@@ -249,8 +330,47 @@ class AnimeSeriesCard {
   final int? totalEpisodes;
   final bool hasPoster;
   final List<String> genres;
-  final int? resumeVideoId;
-  final int? resumeNumber;
+
+  /// Still airing: its new episodes are counted.
+  final bool airing;
+
+  /// When this account last played one of its episodes; null if never.
+  final DateTime? lastWatchedAt;
+
+  /// The episode to carry on with: the one last played, or the next when that one was finished.
+  final AnimeResume? resume;
+
+  /// Every episode on the server has been watched.
+  bool get finished => episodeCount > 0 && watchedCount >= episodeCount;
+
+  /// Every episode reanime lists is on the server.
+  bool get complete => episodeCount > 0 && totalEpisodes != null && episodeCount >= totalEpisodes!;
+}
+
+/// Where an account left a series: the episode, and how much of it was seen.
+class AnimeResume {
+  AnimeResume({required this.videoId, required this.title, this.number, this.position = 0, this.duration = 0, this.directory = ''});
+
+  factory AnimeResume.fromJson(Map<String, dynamic> json) => AnimeResume(
+        videoId: _int(json['video_id'])!,
+        number: _int(json['number']),
+        title: json['title'] as String? ?? '',
+        position: _int(json['position']) ?? 0,
+        duration: _int(json['duration']) ?? 0,
+        directory: json['directory'] as String? ?? '',
+      );
+
+  final int videoId;
+  final int? number;
+  final String title;
+  final int position;
+  final int duration;
+  final String directory;
+
+  bool get started => position > 0;
+  double get progress => duration > 0 ? (position / duration).clamp(0, 1) : 0;
+  int get secondsLeft => duration > position ? duration - position : 0;
+  String get code => number == null ? '—' : number!.toString().padLeft(2, '0');
 }
 
 /// An episode of a series in the library. `missing`: listed by reanime but not on the server.
@@ -314,19 +434,3 @@ class AnimeSeries {
   final List<LibraryEpisode> episodes;
 }
 
-/// A subtitle file beside a video on the server (the subtitles inside an MKV play by themselves).
-class ServerSubtitle {
-  ServerSubtitle({required this.id, required this.language, required this.source, this.title});
-
-  factory ServerSubtitle.fromJson(Map<String, dynamic> json) => ServerSubtitle(
-        id: json['id'].toString(),
-        language: json['language'] as String? ?? '',
-        source: json['source'] as String? ?? 'file',
-        title: json['title'] as String?,
-      );
-
-  final String id;
-  final String language;
-  final String source;
-  final String? title;
-}

@@ -36,9 +36,10 @@
   letter-spacing: 0.01em;
 }
 
-/* The sections: a filled cyan pill marks the one open. */
+/* The sections: a cyan line under the one open, as Crunchyroll marks it. */
 .app__nav {
   display: flex;
+  align-self: stretch;
   gap: var(--s-1);
   min-width: 0;
   margin-left: var(--s-4);
@@ -51,27 +52,83 @@
 }
 
 .app__nav-item {
+  display: flex;
   flex-shrink: 0;
-  padding: 10px 16px;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 14px;
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
-  color: var(--text);
+  color: var(--text-muted);
   white-space: nowrap;
-  border-radius: var(--r-pill);
   transition:
-    background-color var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease);
+    color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
 }
 
 .app__nav-item:hover {
+  color: var(--text);
+}
+
+.app__nav-item.active {
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  box-shadow: inset 0 -3px var(--accent);
+}
+
+/* How many episodes are still to download, in the colour of what downloads. */
+.app__nav-count {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--bg);
+  background-color: var(--busy);
+  border-radius: var(--r-round);
+}
+
+/* Buscar en reanime: an icon beside the account. */
+.app__search {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: var(--text);
+  border-radius: var(--r-round);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.app__search:hover,
+.app__search.active {
   background-color: var(--surface);
 }
 
-.app__nav-item.active,
-.app__nav-item.active:hover {
-  font-weight: var(--fw-bold);
-  color: var(--on-accent);
-  background-color: var(--accent);
+.app__search.active {
+  color: var(--accent-ink);
+}
+
+/* A page that opens with a banner (library, series, a title) slides it under the bar, which stays
+   see-through over it until the page is scrolled. The banner is dark in both themes. */
+.app:has(.anime-banner) .app__main {
+  margin-top: calc(-1 * var(--topbar-h));
+}
+
+.app:has(.anime-banner) .app__header:not(.app__header--scrolled) {
+  background: linear-gradient(rgb(10 13 20 / 85%), transparent);
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.app:has(.anime-banner) .app__header:not(.app__header--scrolled) :is(.app__home, .app__nav-item:hover, .app__nav-item.active, .app__search) {
+  color: #eef3ff;
+}
+
+.app:has(.anime-banner) .app__header:not(.app__header--scrolled) .app__nav-item:not(.active, :hover) {
+  color: rgb(238 243 255 / 72%);
 }
 
 .app__account {
@@ -119,7 +176,7 @@
   }
 
   .app__nav-item {
-    padding: 8px 12px;
+    padding: 0 10px;
     font-size: var(--fs-sm);
   }
 

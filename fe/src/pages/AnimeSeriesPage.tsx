@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import AnimeDownloadDialog from '../components/AnimeDownloadDialog'
-import Button from '../components/Button'
+import ActionMenu, { type MenuAction } from '../components/ActionMenu'
 import '../components/Button.css'
 import ConfirmDialog from '../components/ConfirmDialog'
 import EmptyState from '../components/EmptyState'
@@ -44,11 +44,11 @@ const EPISODE_SORTS = ['oldest', 'newest'] as const
 type EpisodeSort = (typeof EPISODE_SORTS)[number]
 
 /**
- * A series, `/anime/:seriesId`, laid out as Crunchyroll's series page: the banner with its facts,
- * its synopsis and the button that carries on where the user left it; then its episodes as 16:9
- * cards, with the season and the order in dropdowns. Episodes reanime lists that are not on disk are
- * shown dimmed, with their download while it comes. Who manages the downloads gets more episodes
- * here; a super administrator also takes the series out.
+ * A series, `/series/:seriesId`, laid out as Crunchyroll's series page: the banner with its poster,
+ * its facts, the one button that carries on where the user left it (the rest in a ⋮ menu), how much
+ * is seen and its synopsis; then its episodes as 16:9 cards, with the season and the order in
+ * dropdowns. Episodes reanime lists that are not on disk are shown dimmed, with their download
+ * while it comes. An administrator downloads more episodes and takes the series out from the menu.
  */
 function AnimeSeriesPage() {
   const { t, language } = usePreferences()
@@ -157,6 +157,30 @@ function AnimeSeriesPage() {
     }
   }
 
+  // The less used actions, in the ⋮ menu beside the play button (administrators).
+  const menu: MenuAction[] = isAdmin
+    ? [
+        ...(hit
+          ? [
+              {
+                label:
+                  missing > 0
+                    ? t('animeSeries.downloadMissing', { count: numbers.format(missing) })
+                    : t('animeSeries.downloadMore'),
+                icon: <Download size={16} aria-hidden="true" />,
+                onSelect: () => setDownloadOpen(true),
+              },
+            ]
+          : []),
+        {
+          label: t('animeSeries.remove'),
+          icon: <Trash2 size={16} aria-hidden="true" />,
+          danger: true,
+          onSelect: () => setRemoveOpen(true),
+        },
+      ]
+    : []
+
   const seasonName = (name: string) => (name === '' ? t('animeSeries.seasonMain') : (name.split('/').pop() ?? name))
 
   return (
@@ -168,20 +192,15 @@ function AnimeSeriesPage() {
         title={series.title}
         kicker={series.airing ? t('animeSeries.airing') : undefined}
         level="h1"
-        className="anime-series__banner"
+        withPoster
       >
+        {series.native_title && series.native_title !== series.title && (
+          <p className="anime-series__native">{series.native_title}</p>
+        )}
         <p className="anime-banner__meta">
           {facts.map((fact) => (
             <span key={fact}>{fact}</span>
           ))}
-          {series.episode_count > 0 && (
-            <span>
-              {t('animeLibrary.cardWatched', {
-                watched: numbers.format(series.watched_count),
-                total: numbers.format(series.episode_count),
-              })}
-            </span>
-          )}
         </p>
         {series.genres.length > 0 && (
           <ul className="anime-series__genres">
@@ -189,6 +208,28 @@ function AnimeSeriesPage() {
               <li key={genre}>{genreLabel(genre, t)}</li>
             ))}
           </ul>
+        )}
+        <div className="anime-banner__actions">
+          {play && (
+            <Link to={play.to} className="button button--primary button--lg">
+              <Play size={18} fill="currentColor" aria-hidden="true" />
+              {play.label}
+            </Link>
+          )}
+          <ActionMenu label={t('animeLibrary.moreActions')} size="lg" align="start" actions={menu} />
+        </div>
+        {series.episode_count > 0 && (
+          <div className="anime-banner__resume">
+            <span className="anime-seen" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, (series.watched_count / series.episode_count) * 100)}%` }} />
+            </span>
+            <span>
+              {t('animeSeries.seenOf', {
+                watched: numbers.format(series.watched_count),
+                total: numbers.format(series.episode_count),
+              })}
+            </span>
+          </div>
         )}
         {series.description && (
           <div className="anime-series__synopsis">
@@ -200,28 +241,6 @@ function AnimeSeriesPage() {
             )}
           </div>
         )}
-        <div className="anime-banner__actions">
-          {play && (
-            <Link to={play.to} className="button button--primary button--lg">
-              <Play size={18} fill="currentColor" aria-hidden="true" />
-              {play.label}
-            </Link>
-          )}
-          {isAdmin && hit && (
-            <Button size="lg" onClick={() => setDownloadOpen(true)}>
-              <Download size={18} aria-hidden="true" />
-              {missing > 0
-                ? t('animeSeries.downloadMissing', { count: numbers.format(missing) })
-                : t('animeSeries.downloadMore')}
-            </Button>
-          )}
-          {isAdmin && (
-            <Button size="lg" variant="text-danger" onClick={() => setRemoveOpen(true)}>
-              <Trash2 size={18} aria-hidden="true" />
-              {t('animeSeries.remove')}
-            </Button>
-          )}
-        </div>
       </AnimeBanner>
 
       <section className="anime-series__episodes" aria-labelledby="anime-episodes-title">

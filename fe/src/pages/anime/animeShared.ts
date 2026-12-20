@@ -17,17 +17,19 @@ export function minutesOf(seconds: number): number {
   return Math.max(1, Math.round(seconds / 60))
 }
 
-/** The library by whether reanime says the series airs: everything, still airing, finished. */
-export const STATUS_FILTERS = ['all', 'airing', 'finished'] as const
+/** The library by its state: everything, with new episodes to download, still airing, finished. */
+export const STATUS_FILTERS = ['all', 'new', 'airing', 'finished'] as const
 export type StatusFilter = (typeof STATUS_FILTERS)[number]
 
 export const STATUS_LABEL: Record<StatusFilter, MessageKey> = {
   all: 'animeLibrary.statusAll',
+  new: 'animeLibrary.statusNew',
   airing: 'animeLibrary.statusAiring',
   finished: 'animeLibrary.statusFinished',
 }
 
 export function matchesStatus(card: AnimeSeriesCard, filter: StatusFilter): boolean {
+  if (filter === 'new') return card.new_count > 0
   if (filter === 'airing') return card.airing
   if (filter === 'finished') return (card.status ?? '').trim().toLowerCase() === 'finished'
   return true

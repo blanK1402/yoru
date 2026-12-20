@@ -8,8 +8,10 @@
   min-width: 0;
 }
 
-.anime-series__banner {
-  min-height: clamp(420px, 46vw, 600px);
+.anime-series__native {
+  margin: -4px 0 0;
+  font-size: var(--fs-md);
+  color: var(--anime-hero-muted);
 }
 
 .anime-series__genres {
@@ -23,12 +25,10 @@
 
 .anime-series__genres li {
   padding: 2px 8px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--anime-hero-text);
-  background-color: rgb(241 241 241 / 12%);
+  font-size: var(--fs-sm);
+  color: var(--anime-hero-muted);
+  background-color: rgb(241 241 241 / 10%);
+  border-radius: var(--r-xs);
 }
 
 .anime-series__synopsis p {
@@ -50,10 +50,8 @@
   margin-top: 4px;
   padding: 0;
   font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   color: var(--anime-accent);
   background: none;
   border: 0;
@@ -73,6 +71,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
 }
 
 .anime-series__season {
@@ -125,6 +125,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background-color: var(--surface-2);
+  border-radius: var(--r-pill);
 }
 
 .anime-ep__image {
@@ -167,11 +168,11 @@ a.anime-ep__row:focus-visible .anime-ep__play {
   font-weight: 600;
   color: #ffffff;
   background-color: rgb(0 0 0 / 75%);
+  border-radius: var(--r-xs);
 }
 
 .anime-ep__now {
   color: var(--on-accent);
-  text-transform: uppercase;
   background-color: var(--anime-accent);
 }
 
@@ -227,17 +228,30 @@ a.anime-ep__row:hover .anime-ep__title {
   color: var(--accent-ink);
 }
 
-.anime-ep--missing .anime-ep__frame,
-.anime-ep--missing .anime-ep__text,
+.anime-ep--missing .anime-ep__frame {
+  background-color: var(--panel);
+  outline: 1px dashed var(--line);
+  outline-offset: -1px;
+}
+
+.anime-ep--missing .anime-ep__image--blank {
+  background: none;
+}
+
+.anime-ep--missing .anime-ep__title {
+  color: var(--text-muted);
+}
+
 .anime-ep--failed .anime-ep__row {
   opacity: 0.55;
 }
 
-/* Download this episode (who manages the downloads): a button over its empty frame. */
+/* Download this episode (administrators): a button over its empty frame, in the colour of what
+   downloads; with a mouse it shows while the pointer is on the card. */
 .anime-ep__download {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 50%;
+  left: 50%;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -246,17 +260,29 @@ a.anime-ep__row:hover .anime-ep__title {
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   white-space: nowrap;
-  color: var(--on-accent);
-  background-color: var(--accent);
+  color: var(--bg);
+  background-color: var(--busy);
   border: 0;
+  border-radius: var(--r-xs);
   cursor: pointer;
+  transform: translate(-50%, -50%);
 }
 
 .anime-ep__download:hover {
-  background-color: var(--accent-hover);
+  background-color: color-mix(in srgb, var(--busy) 85%, var(--text));
+}
+
+@media (hover: hover) {
+  .anime-episodes--grid .anime-ep__download {
+    opacity: 0;
+    transition: opacity var(--t-fast) var(--ease);
+  }
+
+  .anime-episodes--grid .anime-ep:hover .anime-ep__download,
+  .anime-episodes--grid .anime-ep__download:focus-visible {
+    opacity: 1;
+  }
 }
 
 .anime-spin {
@@ -287,9 +313,13 @@ a.anime-ep--compact .anime-ep__row:hover,
   font-size: var(--fs-md);
 }
 
+/* Beside the player the frame is small: the icon alone. */
 .anime-ep--compact .anime-ep__download {
-  top: 6px;
-  left: 6px;
+  padding: 0 var(--s-2);
+}
+
+.anime-ep--compact .anime-ep__download-label {
+  display: none;
 }
 
 .anime-ep--current .anime-ep__row {
@@ -329,11 +359,6 @@ a.anime-ep--compact .anime-ep__row:hover,
     font-size: var(--fs-md);
   }
 
-  .anime-ep__download {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

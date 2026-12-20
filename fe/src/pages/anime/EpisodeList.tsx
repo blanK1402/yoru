@@ -94,6 +94,18 @@ export function EpisodeRow({ episode, next, current = false, download, compact =
           <span className="anime-ep__length">{t('animeSeries.minutes', { count: minutesOf(episode.duration) })}</span>
         )}
         <SeenBar fraction={seen} />
+        {/* Only on a missing episode, whose card is not a link: a button may sit in it. */}
+        {canDownload && (
+          <button
+            type="button"
+            className="anime-ep__download"
+            aria-label={t('animeSeries.downloadEpisode')}
+            onClick={() => onDownload(episode)}
+          >
+            <Download size={16} strokeWidth={2} aria-hidden="true" />
+            <span className="anime-ep__download-label">{t('animeSeries.downloadEpisode')}</span>
+          </button>
+        )}
       </span>
       <span className="anime-ep__text">
         <span className="anime-ep__title">{episodeLabel(episode.number, episode.title, t)}</span>
@@ -110,17 +122,6 @@ export function EpisodeRow({ episode, next, current = false, download, compact =
           </span>
         )}
       </span>
-      {canDownload && (
-        <button
-          type="button"
-          className="anime-ep__download"
-          aria-label={t('animeSeries.downloadEpisode')}
-          onClick={() => onDownload(episode)}
-        >
-          <Download size={16} strokeWidth={2} aria-hidden="true" />
-          <span className="anime-ep__download-label">{t('animeSeries.downloadEpisode')}</span>
-        </button>
-      )}
     </>
   )
 

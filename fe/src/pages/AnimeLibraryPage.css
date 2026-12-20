@@ -1,6 +1,6 @@
-/* The library is Yoru's home: the banner edge to edge, a greeting with what the library holds, the
-   episodes to carry on with, a few shelves that slide sideways, then the whole catalogue with its
-   search and filters in one row. */
+/* The library is Yoru's home, as Crunchyroll's: the banner edge to edge under the top bar, what the
+   server is downloading in one line, the episodes to carry on with, a few shelves that slide
+   sideways, then every series with its search, its filters as chips and a menu for the rest. */
 
 .anime-library {
   display: flex;
@@ -14,32 +14,91 @@
   min-height: clamp(300px, 34vw, 460px);
 }
 
-/* --- The greeting -------------------------------------------------------------------------- */
+/* --- What the server is downloading (administrators) ------------------------------------- */
 
-.anime-home__intro {
+.anime-now {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: -12px;
-}
-
-.anime-home__hello {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 14px;
   min-width: 0;
+  margin-top: -12px;
+  padding: 12px 16px;
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-decoration: none;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  transition: border-color var(--t-fast) var(--ease);
 }
 
-.anime-home__greeting {
-  font-size: var(--fs-2xl);
-  line-height: 1.15;
+.anime-now:hover {
+  border-color: var(--surface-3);
 }
 
-.anime-home__summary {
-  font-size: var(--fs-body);
+.anime-now__dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  background-color: var(--text-muted);
+  border-radius: 50%;
+}
+
+.anime-now__dot--on {
+  background-color: var(--busy);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--busy) 25%, transparent);
+}
+
+.anime-now__count {
+  flex-shrink: 0;
+  font-weight: var(--fw-bold);
+}
+
+.anime-now__item {
+  min-width: 0;
+  overflow: hidden;
   color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anime-now__bar {
+  flex: 1 1 120px;
+  max-width: 320px;
+  height: 4px;
+  overflow: hidden;
+  background-color: var(--line);
+  border-radius: 2px;
+}
+
+.anime-now__bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--busy);
+  transition: width var(--t-med) var(--ease);
+}
+
+.anime-now__percent {
+  flex-shrink: 0;
+  font-weight: var(--fw-bold);
+  color: var(--busy);
+}
+
+.anime-now__open {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.anime-now:hover .anime-now__open {
+  color: var(--accent-ink);
+}
+
+.anime-now__open::after {
+  margin-left: 6px;
+  content: '›';
 }
 
 /* --- Shelves ------------------------------------------------------------------------------- */
@@ -172,6 +231,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background-color: var(--surface-2);
+  border-radius: var(--r-pill);
 }
 
 .anime-cw__image {
@@ -206,15 +266,13 @@
   font-weight: 600;
   color: #ffffff;
   background-color: rgb(0 0 0 / 75%);
+  border-radius: var(--r-xs);
 }
 
 .anime-cw__series {
   overflow: hidden;
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  font-size: var(--fs-sm);
   text-overflow: ellipsis;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--text-muted);
 }
@@ -242,29 +300,78 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
+  gap: 12px 16px;
+}
+
+.anime-browse__head .anime-section-title {
+  margin-right: auto;
+}
+
+/* Asking reanime for new episodes, while it runs. */
+.anime-browse__busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
 
 .anime-browse__filters {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 8px 12px;
   min-width: 0;
+  margin-top: -6px;
+}
+
+.anime-browse__sort {
+  margin-left: auto;
+}
+
+/* The state of the series, as chips: the chosen one filled. */
+.anime-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anime-chip {
+  height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  white-space: nowrap;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-round);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+
+.anime-chip:hover {
+  border-color: var(--surface-3);
+}
+
+.anime-chip--on,
+.anime-chip--on:hover {
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border-color: var(--accent);
 }
 
 /* The search of the catalogue: a field in the row of the filters, the widest of them. */
 .anime-find {
   display: flex;
-  flex: 1 1 240px;
+  flex: 0 1 280px;
   align-items: center;
   gap: 8px;
-  max-width: 420px;
   min-width: 0;
-  height: 44px;
+  height: 40px;
   padding: 0 4px 0 12px;
   background-color: var(--surface);
   border: 1px solid var(--line);
@@ -305,8 +412,8 @@
 .anime-find__clear {
   display: grid;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   padding: 0;
   color: var(--text-muted);
@@ -492,23 +599,28 @@
     scroll-padding: 0 var(--anime-bleed-x);
   }
 
-  .anime-browse__head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  /* The search on a line of its own, the filters under it. */
-  .anime-browse__filters {
-    justify-content: flex-start;
-  }
-
-  .anime-home__greeting {
-    font-size: var(--fs-xl);
-  }
-
+  /* The search on a line of its own, under the title and beside the menu. */
   .anime-find {
+    flex: 1 1 0;
+    order: 1;
+  }
+
+  .anime-browse__head .action-menu {
+    order: 2;
+  }
+
+  .anime-browse__head .anime-section-title {
     flex-basis: 100%;
-    max-width: none;
+  }
+
+  .anime-browse__sort {
+    margin-left: 0;
+  }
+
+  /* One line: the count and the item; the bar and the link are left out. */
+  .anime-now__bar,
+  .anime-now__open {
+    display: none;
   }
 
   .anime-grid {

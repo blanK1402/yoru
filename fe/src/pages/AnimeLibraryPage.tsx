@@ -1,31 +1,33 @@
-import { Play, Search, Trash2, X } from 'lucide-react'
+import { CheckSquare, LoaderCircle, Play, RefreshCw, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import '../components/Button.css'
+import ActionMenu from '../components/ActionMenu'
 import AnimeDownloadsCard from '../components/AnimeDownloadsCard'
-import AnimeRefreshButton from '../components/AnimeRefreshButton'
 import AnimeSearchCard from '../components/AnimeSearchCard'
 import AnimeTransferLimits from '../components/AnimeTransferLimits'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Button from '../components/Button'
 import SelectMark from '../components/SelectMark'
 import { NoResults } from '../components/EmptyState'
-import SelectButton from '../components/SelectButton'
 import SelectionBar from '../components/SelectionBar'
 import Select from '../components/Select'
 import { Rail, RailItem } from '../components/Rail'
 import StatusMessage from '../components/StatusMessage'
 import Thumbnail from '../components/Thumbnail'
-import { useActiveUser, useUser } from '../context/useUser'
-import { useAnimeQueue } from '../hooks/useAnimeQueue'
+import { useUser } from '../context/useUser'
+import { isActiveItem, useAnimeQueue } from '../hooks/useAnimeQueue'
+import { useAnimeRefresh } from '../hooks/useAnimeRefresh'
 import { useApiResource } from '../hooks/useApiResource'
 import { useSelectMode } from '../hooks/useSelectMode'
 import { usePersistedState } from '../hooks/usePersistedState'
 import { usePolling } from '../hooks/usePolling'
 import { usePreferences } from '../preferences/usePreferences'
+import type { AnimeItem } from '../services/anime'
 import {
   ANIME_LIBRARY_PATH,
+  DOWNLOADS_PATH,
   episodeCode,
   episodeUrl,
   isFinished,
@@ -208,11 +210,39 @@ function Shelf({
   )
 }
 
-/** The words that open the home page, by the hour: Yoru is mostly watched at night. */
-function greetingKey(hour: number) {
-  if (hour >= 6 && hour < 13) return 'animeHome.morning' as const
-  if (hour >= 13 && hour < 20) return 'animeHome.afternoon' as const
-  return 'animeHome.night' as const
+/**
+ * What the server is downloading, in one line under the banner (administrators): how many episodes
+ * are coming, the one downloading now and how far it is. It opens the queue.
+ */
+function DownloadsStrip({ items }: { items: AnimeItem[] }) {
+  const { t, language } = usePreferences()
+  const numbers = new Intl.NumberFormat(language)
+  const active = items.filter(isActiveItem)
+  if (active.length === 0) return null
+  const now = active.find((item) => item.status === 'running')
+  const percent = now ? Math.round(now.percent) : 0
+  return (
+    <Link to={DOWNLOADS_PATH} className="anime-now">
+      <span className={now ? 'anime-now__dot anime-now__dot--on' : 'anime-now__dot'} aria-hidden="true" />
+      <span className="anime-now__count">{t('animeLibrary.cardDownloading', { count: numbers.format(active.length) })}</span>
+      {now ? (
+        <>
+          <span className="anime-now__item">
+            {t('animeLibrary.downloadingItem', { title: now.title, code: episodeCode(now.number) })}
+          </span>
+          <span className="anime-now__bar" aria-hidden="true">
+            <span style={{ width: `${percent}%` }} />
+          </span>
+          <span className="anime-now__percent">{numbers.format(percent)} %</span>
+        </>
+      ) : (
+        <span className="anime-now__item">
+          {active.every((item) => item.status === 'paused') ? t('animeSeries.downloadPaused') : t('animeSeries.downloadQueued')}
+        </span>
+      )}
+      <span className="anime-now__open">{t('animeLibrary.openQueue')}</span>
+    </Link>
+  )
 }
 
 /** An episode to carry on with: its frame with how much was seen, the series and the episode. */
@@ -346,9 +376,6 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const toast = useToast()
   const view: View = isAdmin ? wanted : 'library'
-  const { name } = useActiveUser()
-  // The hour of the greeting, read once when the page opens.
-  const [hour] = useState(() => new Date().getHours())
 
   const cards = useMemo(() => library.data ?? [], [library.data])
   const downloads = useMemo(() => activeDownloads(queue.items), [queue.items])
@@ -358,6 +385,7 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
 
   // Episodes still being read show up by themselves: the library is asked again meanwhile.
   const { reload } = library
+  const refresh = useAnimeRefresh(reload, isAdmin && view === 'library')
   const reading = cards.some((card) => card.reading_count > 0)
   usePolling(reload, PENDING_POLL_MS, reading)
 
@@ -401,8 +429,6 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
   }
 
   const shelves = homeShelves(cards)
-  const episodes = cards.reduce((sum, card) => sum + card.episode_count, 0)
-  const unseen = cards.reduce((sum, card) => sum + Math.max(0, card.episode_count - card.watched_count), 0)
 
   return (
     <div className={`anime-scope anime-library anime-library--${view}`}>
@@ -410,30 +436,7 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
 
       {view === 'library' && slides.length > 0 && <BannerCarousel slides={slides} />}
 
-      {view === 'library' && (
-        <div className="anime-home__intro">
-          <div className="anime-home__hello">
-            <h2 className="anime-home__greeting">{t(greetingKey(hour), { name })}</h2>
-            {cards.length > 0 && (
-              <p className="anime-home__summary">
-                {[
-                  t('animeLibrary.seriesCount', { count: numbers.format(cards.length) }),
-                  t('animeHome.episodes', { count: numbers.format(episodes) }),
-                  unseen > 0 ? t('animeHome.unseen', { count: numbers.format(unseen) }) : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            )}
-          </div>
-          {isAdmin && (
-            <div className="anime-library__admin">
-              <AnimeRefreshButton onFinished={reload} />
-              {cards.length > 0 && !select.active && <SelectButton onClick={select.start} />}
-            </div>
-          )}
-        </div>
-      )}
+      {view === 'library' && isAdmin && <DownloadsStrip items={queue.items} />}
 
       {view !== 'library' && (
         <div className="anime-library__bar">
@@ -499,9 +502,16 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
               {t('animeLibrary.shelfTitle')}
               <small>{t('animeLibrary.seriesCount', { count: numbers.format(shown.length) })}</small>
             </h2>
-            <div className="anime-browse__filters">
+            {refresh.running && (
+              <span className="anime-browse__busy" role="status">
+                <LoaderCircle size={16} className="anime-spin" aria-hidden="true" />
+                {refresh.state && refresh.state.total > 0
+                  ? t('animeLibrary.refreshing', { done: refresh.state.done, total: refresh.state.total })
+                  : t('animeLibrary.refresh')}
+              </span>
+            )}
             <div className="anime-find">
-              <Search size={22} strokeWidth={2} aria-hidden="true" className="anime-find__icon" />
+              <Search size={20} strokeWidth={2} aria-hidden="true" className="anime-find__icon" />
               <input
                 className="anime-find__input"
                 type="search"
@@ -518,37 +528,63 @@ function AnimeLibraryPage({ view: wanted = 'library' }: { view?: View }) {
               />
               {query && (
                 <button type="button" className="anime-find__clear" aria-label={t('animeLibrary.searchClear')} onClick={() => setQuery('')}>
-                  <X size={20} aria-hidden="true" />
+                  <X size={18} aria-hidden="true" />
                 </button>
               )}
             </div>
-              <Select
-                className="anime-caps"
-                label={t('animeLibrary.statusLabel')}
-                value={status}
-                options={STATUS_FILTERS.map((value) => ({ value, label: t(STATUS_LABEL[value]) }))}
-                onChange={setStatus}
+            {isAdmin && (
+              <ActionMenu
+                label={t('animeLibrary.moreActions')}
+                actions={[
+                  {
+                    label: t('animeLibrary.refresh'),
+                    hint: t('animeLibrary.refreshHint'),
+                    icon: <RefreshCw size={16} aria-hidden="true" />,
+                    disabled: refresh.running,
+                    onSelect: () => void refresh.start(),
+                  },
+                  {
+                    label: t('animeLibrary.selectToRemove'),
+                    icon: <CheckSquare size={16} aria-hidden="true" />,
+                    disabled: select.active,
+                    onSelect: select.start,
+                  },
+                ]}
               />
-              {genres.length > 0 && (
-                <Select
-                  className="anime-caps"
-                  label={t('animeLibrary.genreLabel')}
-                  value={genre}
-                  options={[
-                    { value: '', label: t('animeLibrary.genreAll') },
-                    ...genres.map((value) => ({ value, label: labelOf(value) })),
-                  ]}
-                  onChange={setGenre}
-                />
-              )}
-              <Select
-                className="anime-caps"
-                label={t('animeLibrary.sortLabel')}
-                value={sort}
-                options={LIBRARY_SORTS.map((value) => ({ value, label: t(SORT_LABEL[value]) }))}
-                onChange={setSort}
-              />
+            )}
+          </div>
+          <div className="anime-browse__filters">
+            <div className="anime-chips" role="group" aria-label={t('animeLibrary.statusLabel')}>
+              {STATUS_FILTERS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={value === status ? 'anime-chip anime-chip--on' : 'anime-chip'}
+                  aria-pressed={value === status}
+                  onClick={() => setStatus(value)}
+                >
+                  {t(STATUS_LABEL[value])}
+                </button>
+              ))}
             </div>
+            {genres.length > 0 && (
+              <Select
+                label={t('animeLibrary.genreLabel')}
+                value={genre}
+                options={[
+                  { value: '', label: t('animeLibrary.genreAll') },
+                  ...genres.map((value) => ({ value, label: labelOf(value) })),
+                ]}
+                onChange={setGenre}
+              />
+            )}
+            <Select
+              className="anime-browse__sort"
+              label={t('animeLibrary.sortLabel')}
+              value={sort}
+              options={LIBRARY_SORTS.map((value) => ({ value, label: t(SORT_LABEL[value]) }))}
+              onChange={setSort}
+            />
           </div>
 
           {shown.length === 0 ? (

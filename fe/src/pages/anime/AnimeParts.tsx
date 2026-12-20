@@ -70,14 +70,17 @@ interface AnimeBannerProps {
   kicker?: string
   /** `h1` on the series page, `h2` on the library, whose page title is elsewhere. */
   level?: 'h1' | 'h2'
+  /** The series page's layout: the art only blurred behind, the poster standing left of the text. */
+  withPoster?: boolean
   className?: string
   children?: ReactNode
 }
 
 /**
- * The banner at the top of the library and of a series, edge to edge: the series' art on the right,
- * fading into a dark stage, with the title and its buttons on the left. On a phone the art is on top
- * and the text below it. The stage is dark in both themes.
+ * The banner at the top of the library and of a series, edge to edge and under the top bar: the
+ * series' art on the right, fading into a dark stage, with the title and its buttons on the left
+ * (`withPoster`: the art blurred behind and the poster beside the text). On a phone the art is on
+ * top and the text below it. The stage is dark in both themes.
  */
 export function AnimeBanner({
   seriesId,
@@ -87,23 +90,34 @@ export function AnimeBanner({
   hasPoster,
   kicker,
   level = 'h2',
+  withPoster = false,
   className,
   children,
 }: AnimeBannerProps) {
   const Heading = level
   const art = artUrl ?? (hasPoster && seriesId !== undefined ? posterUrl(seriesId) : null)
   return (
-    <section className={['anime-banner', className].filter(Boolean).join(' ')}>
+    <section className={['anime-banner', withPoster ? 'anime-banner--poster' : '', className].filter(Boolean).join(' ')}>
       <div className="anime-banner__art" aria-hidden="true">
         {art ? (
           <>
             <span className="anime-banner__blur" style={{ backgroundImage: `url(${art})` }} />
-            <img className="anime-banner__image" src={art} alt="" />
+            {!withPoster && <img className="anime-banner__image" src={art} alt="" />}
           </>
         ) : (
-          <SeriesPoster seriesId={seriesId ?? 0} title={plainTitle} hasPoster={false} className="anime-banner__image" />
+          !withPoster && (
+            <SeriesPoster seriesId={seriesId ?? 0} title={plainTitle} hasPoster={false} className="anime-banner__image" />
+          )
         )}
       </div>
+      {withPoster && (
+        <SeriesPoster
+          seriesId={seriesId ?? 0}
+          title={plainTitle}
+          hasPoster={hasPoster && seriesId !== undefined}
+          className="anime-banner__poster"
+        />
+      )}
       <div className="anime-banner__body">
         {kicker && <p className="anime-banner__kicker">{kicker}</p>}
         <Heading className="anime-banner__title">{title}</Heading>
